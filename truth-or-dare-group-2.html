@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="bn" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>সত্যি নাকি সাহস</title>
+<meta name="claude:search" content="A Bangla Truth or Dare party game for friends sharing one phone. Players add names, take turns choosing truth or dare, and get a random friendly challenge.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{color-scheme:light;--bg:#ffd23f;--ink:#27104e;--card:#fff;--t:#0b7a75;--d:#c81d5e;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#27104e;--ink:#fff3c4;--card:#3c1d70}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#27104e;--ink:#fff3c4;--card:#3c1d70}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Baloo Da 2',sans-serif;font-size:1.1rem}
+main{max-width:26rem;margin:auto;padding:1.25rem;text-align:center}
+h1{font-size:2.6rem;line-height:1.2;margin:.5rem 0 1rem}
+input,button{font:inherit;width:100%;border-radius:1rem;padding:.7rem 1rem;margin:.35rem 0}
+input{border:3px solid var(--ink);background:var(--card);color:var(--ink)}
+button{border:0;background:var(--ink);color:var(--bg);font-weight:800;cursor:pointer}
+button:focus-visible{outline:4px solid var(--d)}
+.t{background:var(--t);color:var(--on)}.d{background:var(--d);color:var(--on)}
+.big{font-size:1.6rem;padding:1.1rem}
+#q{background:var(--card);border-radius:1.5rem;padding:2rem 1rem;min-height:11rem;font-size:1.5rem;display:grid;place-items:center;margin:1rem 0}
+#vids{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}video{width:100%;aspect-ratio:4/3;background:#000;border-radius:1rem;object-fit:cover}figure{margin:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>সত্যি নাকি সাহস</h1>
+<section id="setup">
+<input id="name" aria-label="আপনার নাম" placeholder="আপনার নাম">
+<label><input type="checkbox" id="cam" checked style="width:auto"> ভিডিও চালু</label>
+<button id="make" class="big">নতুন রুম খুলুন</button>
+<input id="code" aria-label="রুম কোড" placeholder="বন্ধুর রুম কোড" inputmode="numeric">
+<button id="join" class="t">রুমে ঢুকুন</button>
+<p id="err" role="alert"></p>
+</section>
+<section id="game" hidden>
+<p id="room"></p>
+<div id="vids"></div>
+<h2 id="who"></h2>
+<div id="q" aria-live="polite"></div>
+<div id="pick" hidden><button class="t big" id="tb">সত্যি</button><button class="d big" id="db">সাহস</button></div>
+<button id="next" class="big" hidden>পরের জন</button>
+<button id="mic">মাইক বন্ধ করুন</button>
+</section>
+</main>
+<script>
+const truth=["সবচেয়ে লজ্জার কোন ঘটনা এখনো মনে আছে?","শেষ কবে মিথ্যা বলেছিলেন, আর কেন?","কোন খাবার লুকিয়ে খেয়েছেন?","কোন জিনিসকে আপনি অকারণে ভয় পান?","ছোটবেলার সবচেয়ে বড় দুষ্টুমি কী?","এই ঘরের কার কোন গুণটা আপনার ভালো লাগে?","কোন গান একা থাকলে জোরে গান?","কী হতে চেয়েছিলেন, যা শুনলে সবাই হাসবে?","ঘুমের মধ্যে বা ভুলে কী হাস্যকর কাজ করেছেন?","একদিনের জন্য অদৃশ্য হলে কী করতেন?"];
+const dare=["মুরগির মতো ডেকে ঘরে এক চক্কর দিন।","খবর পাঠকের মতো আজকের আড্ডার খবর পড়ুন।","হাত ব্যবহার না করে একটা প্রাণীর অভিনয় করুন, সবাই ধরবে।","৩০ সেকেন্ড না হেসে থাকুন, অন্যরা হাসানোর চেষ্টা করবে।","নাক চেপে একটা গান গান।","পাশের জনের তিনটা প্রশংসা করুন।","রোবটের মতো করে নিজের পরিচয় দিন।","স্লো মোশনে পানি খাওয়ার অভিনয় করুন।","“কাঁচা পাপড়, পাকা পাপড়” পাঁচবার তাড়াতাড়ি বলুন।","সিনেমার ভিলেনের মতো হাসুন।"];
+const $=id=>document.getElementById(id);
+const bags={};
+function draw(k,list){if(!bags[k]||!bags[k].length)bags[k]=[...list];return bags[k].splice(Math.random()*bags[k].length|0,1)[0]}
+let peer,media,host,hostConn,myName;
+const conns={},calls={};let st={list:[],i:0,q:""};
+function fail(m){$('err').textContent=m;$('make').disabled=$('join').disabled=false;if(peer)peer.destroy();if(media)media.getTracks().forEach(t=>t.stop())}
+function tile(id,stream,mine){let f=$('v'+id);if(!f){f=document.createElement('figure');f.id='v'+id;const v=document.createElement('video');v.autoplay=v.playsInline=true;v.muted=!!mine;f.append(v,document.createElement('figcaption'));$('vids').append(f)}f.firstChild.srcObject=stream;label()}
+function label(){st.list.forEach(p=>{const f=$('v'+p.id);if(f)f.lastChild.textContent=p.name})}
+function drop(id){const f=$('v'+id);if(f)f.remove();delete calls[id]}
+function watch(c){calls[c.peer]=c;c.on('stream',r=>tile(c.peer,r));c.on('close',()=>drop(c.peer))}
+function render(){const p=st.list[st.i];if(!p)return;const me=p.id===peer.id;$('who').textContent=p.name+" এর পালা";$('q').textContent=st.q||"সত্যি নেবেন, নাকি সাহস?";$('pick').hidden=!me||!!st.q;$('next').hidden=!me||!st.q;label()}
+function send(){Object.values(conns).forEach(c=>c.send(st));render()}
+function act(a,id){if(!st.list[st.i]||st.list[st.i].id!==id)return;if(a==='next'){st.i=(st.i+1)%st.list.length;st.q=""}else if(!st.q)st.q=draw(a,a==='t'?truth:dare);send()}
+function doAct(a){host?act(a,peer.id):hostConn.send({act:a})}
+function enter(code){$('setup').hidden=true;$('game').hidden=false;$('room').textContent="রুম কোড: "+code;tile(peer.id,media,true)}
+async function begin(isHost){
+myName=$('name').value.trim();const code=isHost?String(100000+Math.random()*900000|0):$('code').value.trim();
+if(!myName||!code){$('err').textContent="নাম আর রুম কোড ঠিকমতো লিখুন।";return}
+$('make').disabled=$('join').disabled=true;host=isHost;$('err').textContent="অপেক্ষা করুন...";
+try{media=await navigator.mediaDevices.getUserMedia({audio:true,video:$('cam').checked})}catch(e){return fail("মাইক বা ক্যামেরার অনুমতি দিন।")}
+if(typeof Peer==='undefined')return fail("ভুল ১: PeerJS লোড হয়নি। ইন্টারনেট দেখে পেজ রিলোড করুন।");
+setTimeout(()=>{if($('game').hidden&&!peer.destroyed)fail("ভুল ২: সার্ভারে সংযোগ হচ্ছে না। অন্য নেটওয়ার্কে চেষ্টা করুন।")},20000);
+peer=isHost?new Peer('sotti-sahos-'+code):new Peer();
+peer.on('error',e=>{if($('game').hidden)fail("ভুল ৩ ("+e.type+"): কোড ও ইন্টারনেট দেখে আবার চেষ্টা করুন।")});
+peer.on('call',c=>{c.answer(media);watch(c)});
+peer.on('open',()=>{
+if(isHost){st.list=[{id:peer.id,name:myName}];enter(code);render();
+peer.on('connection',c=>{c.on('data',d=>{
+if(d.name){if(st.list.length>=4){c.send({full:true});return}conns[c.peer]=c;st.list.push({id:c.peer,name:String(d.name).slice(0,20)});send()}
+else if(conns[c.peer])act(d.act,c.peer)});
+c.on('close',()=>{const n=st.list.findIndex(p=>p.id===c.peer);if(n<0)return;st.list.splice(n,1);if(n<st.i)st.i--;else if(n===st.i)st.q="";st.i%=st.list.length;delete conns[c.peer];drop(c.peer);send()})})}
+else{hostConn=peer.connect('sotti-sahos-'+code,{reliable:true});
+hostConn.on('open',()=>hostConn.send({name:myName}));
+hostConn.on('data',d=>{if(d.full)return fail("রুমে ৪ জন হয়ে গেছে।");
+if($('game').hidden){enter(code);d.list.filter(p=>p.id!==peer.id).forEach(p=>watch(peer.call(p.id,media)))}
+st=d;render()});
+hostConn.on('close',()=>{$('who').textContent="রুম বন্ধ হয়ে গেছে";$('pick').hidden=$('next').hidden=true})}
+})}
+$('make').onclick=()=>begin(true);
+$('join').onclick=()=>begin(false);
+$('tb').onclick=()=>doAct('t');
+$('db').onclick=()=>doAct('d');
+$('next').onclick=()=>doAct('next');
+$('mic').onclick=()=>{const t=media.getAudioTracks()[0];t.enabled=!t.enabled;$('mic').textContent=t.enabled?"মাইক বন্ধ করুন":"মাইক চালু করুন"};
+</script>
+</body>
+</html>
