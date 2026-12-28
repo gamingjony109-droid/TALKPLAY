@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TalkPlay</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#14052e">
 <meta name="claude:search" content="A Bangla Truth or Dare party game for friends sharing one phone. Players add names, take turns choosing truth or dare, and get a random friendly challenge.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;800&display=swap" rel="stylesheet">
 <script src="./peerjs.min.js"></script>
@@ -24,6 +26,27 @@ button:focus-visible{outline:4px solid var(--d)}
 #q{background:var(--card);border-radius:1.5rem;padding:2rem 1rem;min-height:11rem;font-size:1.5rem;display:grid;place-items:center;margin:1rem 0}
 #vids{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}video{width:100%;aspect-ratio:4/3;background:#000;border-radius:1rem;object-fit:cover}figure{margin:0}
 [hidden]{display:none!important}
+
+:root,:root[data-theme]{color-scheme:dark;--ink:#fff;--card:rgba(255,255,255,.1)}
+body{min-height:100vh;background:radial-gradient(circle at 15% 0,#7b2ff7 0,transparent 55%),radial-gradient(circle at 100% 85%,#f107a3 0,transparent 50%),#14052e;background-attachment:fixed;color:#fff}
+h1{font-size:3.4rem;background:linear-gradient(90deg,#ffe259,#ffa751,#ff5fa2);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1::before{content:"🎉";display:block;font-size:3rem;color:#fff;animation:bob 2s ease-in-out infinite}
+input{border:1px solid rgba(255,255,255,.3);background:var(--card);color:#fff;text-align:center}
+input::placeholder{color:#d9c8ff}
+button{background:var(--card);color:#fff;border:1px solid rgba(255,255,255,.25);transition:transform .1s}
+button:active{transform:scale(.95)}
+#make,#next{background:linear-gradient(90deg,#ffe259,#ffa751);color:#2a0a4a;border:0;box-shadow:0 6px 0 #b8660f}
+.t{background:linear-gradient(135deg,#00c6a7,#0072ff);box-shadow:0 6px 0 #064a9e}
+.d{background:linear-gradient(135deg,#ff5f6d,#c81d5e);box-shadow:0 6px 0 #7d0f39}
+.t::before{content:"😇 "}.d::before{content:"😈 "}
+#pick{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+#q{background:var(--card);border:2px solid #ffd23f;box-shadow:0 0 30px rgba(255,210,63,.35);animation:pop .4s}
+#who{color:#ffe259}
+video{border:2px solid #ff5fa2}
+#room{background:var(--card);border-radius:2rem;padding:.4rem;letter-spacing:.05em}
+@keyframes bob{50%{transform:translateY(-8px) rotate(8deg)}}
+@keyframes pop{from{transform:scale(.85)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -60,7 +83,7 @@ function tile(id,stream,mine){let f=$('v'+id);if(!f){f=document.createElement('f
 function label(){st.list.forEach(p=>{const f=$('v'+p.id);if(f)f.lastChild.textContent=p.name})}
 function drop(id){const f=$('v'+id);if(f)f.remove();delete calls[id]}
 function watch(c){calls[c.peer]=c;c.on('stream',r=>tile(c.peer,r));c.on('close',()=>drop(c.peer))}
-function render(){const p=st.list[st.i];if(!p)return;const me=p.id===peer.id;$('who').textContent=p.name+" এর পালা";$('q').textContent=st.q||"সত্যি নেবেন, নাকি সাহস?";$('pick').hidden=!me||!!st.q;$('next').hidden=!me||!st.q;label()}
+function render(){const p=st.list[st.i];if(!p)return;const me=p.id===peer.id;$('who').textContent=p.name+" এর পালা";const q=$('q');if(q.textContent!==st.q){q.style.animation='none';q.offsetWidth;q.style.animation=''}q.textContent=st.q||"সত্যি নেবেন, নাকি সাহস?";$('pick').hidden=!me||!!st.q;$('next').hidden=!me||!st.q;label()}
 function send(){Object.values(conns).forEach(c=>c.send(st));render()}
 function act(a,id){if(!st.list[st.i]||st.list[st.i].id!==id)return;if(a==='next'){st.i=(st.i+1)%st.list.length;st.q=""}else if(!st.q)st.q=draw(a,a==='t'?truth:dare);send()}
 function doAct(a){host?act(a,peer.id):hostConn.send({act:a})}
