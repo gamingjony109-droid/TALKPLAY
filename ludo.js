@@ -18,12 +18,12 @@ if(a.roll&&!G.die){const d=1+Math.random()*6|0;G.die=d;G.msg=p.name+' পেল 
 const i=a.move;if(!G.die||!(i>=0&&i<4)||!can(p,i,G.die))return;const d=G.die;p.t[i]=p.t[i]<0?0:p.t[i]+d;
 let cut=false;if(p.t[i]<51){const s=(p.col*13+p.t[i])%52;if(s%13!==0&&s%13!==8)G.pl.forEach(q=>{if(q!==p)q.t.forEach((v,j)=>{if(v>=0&&v<51&&(q.col*13+v)%52===s){q.t[j]=-1;cut=true}})})}
 if(p.t.every(v=>v===56)){G.won=true;G.msg='🏆 '+p.name+' জিতেছে!'}else if(d===6||cut)G.die=0;else next();sync()}
-const send=a=>{if(host){if(a.roll&&G&&!st.list.some(x=>x.id===G.pl[G.turn].id))ludoAct({skip:1},peer.id);ludoAct(a,peer.id)}else hostConn.send({ludo:a})};
-$('lRoll').onclick=()=>send({roll:1});
+const ludoSend=a=>{if(host){if(a.roll&&G&&!st.list.some(x=>x.id===G.pl[G.turn].id))ludoAct({skip:1},peer.id);ludoAct(a,peer.id)}else hostConn.send({ludo:a})};
+$('lRoll').onclick=()=>ludoSend({roll:1});
 function ludoShow(g){G=g;const cells=[];for(let r=0;r<15;r++)for(let c=0;c<15;c++){const e=document.createElement('div');e.style.cssText='aspect-ratio:1;border:1px solid #ccc;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;overflow:hidden;min-width:0';
 const q=r<6&&c<6?0:r<6&&c>8?1:r>8&&c>8?2:r>8&&c<6?3:-1;if(q>=0)e.style.background=LC[q]+'55';cells.push(e)}
 const at=([r,c])=>cells[r*15+c];
 for(let k=0;k<4;k++){at(track[k*13]).style.background=LC[k]+'99';at(track[k*13+8]).textContent='★';for(let i=0;i<5;i++)at(lane[k](i)).style.background=LC[k]+'99'}
-g.pl.forEach(p=>p.t.forEach((v,i)=>{const mine=p.id===peer.id&&g.pl[g.turn].id===peer.id&&g.die&&!g.won&&can(p,i,g.die);const b=document.createElement('span');b.style.cssText='display:block;width:45%;aspect-ratio:1;border-radius:50%;background:'+LC[p.col]+';border:1px solid #000';const e=at(spot(p.col,v,i));e.append(b);if(mine){e.style.outline='3px solid #000';e.onclick=()=>send({move:i})}}));
+g.pl.forEach(p=>p.t.forEach((v,i)=>{const mine=p.id===peer.id&&g.pl[g.turn].id===peer.id&&g.die&&!g.won&&can(p,i,g.die);const b=document.createElement('span');b.style.cssText='display:block;width:45%;aspect-ratio:1;border-radius:50%;background:'+LC[p.col]+';border:1px solid #000';const e=at(spot(p.col,v,i));e.append(b);if(mine){e.style.outline='3px solid #000';e.onclick=()=>ludoSend({move:i})}}));
 $('lBoard').replaceChildren(...cells);const p=g.pl[g.turn];
 $('lMsg').textContent=g.msg+(g.won?'':' | চাল: '+p.name+' ('+LN[p.col]+')'+(g.die?' গুটি বাছুন':''));$('lRoll').disabled=g.won||p.id!==peer.id&&!host||!!g.die}
