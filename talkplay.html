@@ -95,7 +95,7 @@ $('make').disabled=$('join').disabled=true;host=isHost;$('err').textContent="অ
 try{media=await navigator.mediaDevices.getUserMedia({audio:true,video:$('cam').checked})}catch(e){return fail("মাইক বা ক্যামেরার অনুমতি দিন।")}
 if(typeof Peer==='undefined')return fail("ভুল ১: PeerJS লোড হয়নি। ইন্টারনেট দেখে পেজ রিলোড করুন।");
 clearTimeout(window.joinTimer);window.joinTimer=setTimeout(()=>{if($('game').hidden&&!peer.destroyed)fail(peer.open?"ভুল ২খ: রুমের ফোনের সাথে সংযোগ হচ্ছে না":"ভুল ২ক: সার্ভারে সংযোগ হচ্ছে না")},20000);
-peer=isHost?new Peer('sotti-sahos-'+code):new Peer();
+peer=isHost?new Peer(roomPrefix+code):new Peer();
 peer.on('error',e=>{if($('game').hidden)fail("ভুল ৩ ("+e.type+"): কোড ও ইন্টারনেট দেখে আবার চেষ্টা করুন।")});
 peer.on('call',c=>{c.answer(media);watch(c)});
 peer.on('open',()=>{
@@ -104,7 +104,7 @@ peer.on('connection',c=>{c.on('data',d=>{
 if(d.ludo){if(conns[c.peer])ludoAct(d.ludo,c.peer)}else if(d.chat){if(conns[c.peer])say(d.chat,c.peer)}else if(d.name){if(st.list.length>=4){c.send({full:true});return}conns[c.peer]=c;st.list.push({id:c.peer,name:String(d.name).slice(0,20)});send()}
 else if(conns[c.peer])act(d.act,c.peer)});
 c.on('close',()=>{const n=st.list.findIndex(p=>p.id===c.peer);if(n<0)return;st.list.splice(n,1);if(n<st.i)st.i--;else if(n===st.i)st.q="";st.i%=st.list.length;delete conns[c.peer];drop(c.peer);send()})})}
-else{hostConn=peer.connect('sotti-sahos-'+code,{reliable:true});
+else{hostConn=peer.connect(roomPrefix+code,{reliable:true});
 hostConn.on('open',()=>hostConn.send({name:myName}));
 hostConn.on('data',d=>{if(d.ludo)return ludoShow(d.ludo);if(d.chat)return showChat(d);if(d.full)return fail("রুমে ৪ জন হয়ে গেছে।");
 if($('game').hidden){enter(code);d.list.filter(p=>p.id!==peer.id).forEach(p=>watch(peer.call(p.id,media)))}
@@ -120,5 +120,6 @@ $('mic').onclick=()=>{const t=media.getAudioTracks()[0];t.enabled=!t.enabled;$('
 </script>
 <script src="chat.js"></script>
 <script src="ludo.js?v=2"></script>
+<script src="modes.js?v=2"></script>
 </body>
 </html>
