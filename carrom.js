@@ -15,13 +15,13 @@ const seat=()=>G?G.pl.findIndex(p=>p.id===peer.id):-1;
 const side=i=>G.pl.length===2?i*2:i;
 const view=()=>seat()<0?0:side(seat());
 function draw(){const circle=(x,y,r,f,s)=>{ctx.beginPath();ctx.arc(x,y,r,0,7);if(f){ctx.fillStyle=f;ctx.fill()}ctx.strokeStyle=s||'#3a2410';ctx.lineWidth=2;ctx.stroke()};
-ctx.fillStyle='#6b3e1e';ctx.fillRect(0,0,600,600);ctx.fillStyle='#f0d29a';ctx.fillRect(22,22,556,556);
+const wood=(a,b,x,w)=>{const g=ctx.createLinearGradient(0,0,600,600);g.addColorStop(0,a);g.addColorStop(.5,b);g.addColorStop(1,a);ctx.fillStyle=g;ctx.fillRect(x,x,w,w)};wood("#4a2108","#8a4a1f",0,600);wood("#e8c588","#f8e2b2",22,556);ctx.strokeStyle="rgba(150,90,30,.18)";ctx.lineWidth=1;for(let i=30;i<578;i+=9){ctx.beginPath();ctx.moveTo(22,i);ctx.bezierCurveTo(200,i+6,400,i-6,578,i+2);ctx.stroke()}
 P.forEach(([x,y])=>circle(x,y,26,'#111'));circle(300,300,85,null,'#a33');circle(300,300,18,null,'#a33');
 for(let k=0;k<4;k++){for(const y of[488,512]){const a=rot(150,y,k),b=rot(450,y,k);ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke()}for(const x of[150,450])circle(...rot(x,500,k),12,'#c0392b')}
 if(!G)return;const v=view();
-for(const o of G.coins){if(o.out)continue;const[x,y]=rot(o.x,o.y,-v);circle(x,y,o.r,{w:'#fbf0d8',b:'#222',q:'#d6202a',s:'#4aa8ff'}[o.c]);circle(x,y,o.r*.55)}
+for(const o of G.coins){if(o.out)continue;const[x,y]=rot(o.x,o.y,-v),[hi,lo]={w:["#fffdf4","#cfb47e"],b:["#666","#050505"],q:["#ff7a7a","#8c0712"],s:["#e8f7ff","#1d6fbf"]}[o.c],g=ctx.createRadialGradient(x-o.r*.35,y-o.r*.35,2,x,y,o.r);g.addColorStop(0,hi);g.addColorStop(1,lo);ctx.save();ctx.shadowColor="rgba(0,0,0,.45)";ctx.shadowBlur=8;ctx.shadowOffsetY=4;circle(x,y,o.r,g,lo);ctx.restore();circle(x,y,o.r*.7,null,"rgba(120,90,50,.55)");circle(x,y,o.r*.4,null,"rgba(120,90,50,.55)")}
 if(aim){const[x,y]=rot(G.coins[0].x,G.coins[0].y,-v);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(...aim);ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke()}}
-function show(g){G=g;const p=G.pl[G.turn],left=c=>G.coins.filter(o=>o.c===c&&!o.out).length;
+function show(g){G=g;window.knock&&knock(g);const p=G.pl[G.turn],left=c=>G.coins.filter(o=>o.c===c&&!o.out).length;
 $('cMsg').textContent=G.msg+' | সাদা বাকি '+left('w')+', কালো বাকি '+left('b')+(G.over?'':' | চাল: '+p.name+(G.turn%2?' (কালো)':' (সাদা)'));draw()}
 const send=()=>{Object.values(conns).forEach(c=>c.send({carrom:G}));show(G)};
 function place(x){const s=G.coins[0];[s.x,s.y]=rot(x,500,side(G.turn));s.vx=s.vy=0;s.out=false}
