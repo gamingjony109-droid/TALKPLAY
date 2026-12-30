@@ -14,3 +14,4 @@ if(f&&f.parentNode!==s){s.prepend(f);const v=f.querySelector('video');v.play().c
 if(f){const c=f.querySelector('figcaption');if(c)c.hidden=true}
 if(i===g.turn){dice.style.fontSize='44px';dice.style.cursor='pointer';s.append(dice)}})};
 dice.onclick=()=>$('lRoll').click();
+kcss.textContent+='.kseat:not(:has(video)){visibility:hidden}.kseat video{aspect-ratio:16/10}';
