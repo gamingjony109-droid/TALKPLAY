@@ -101,12 +101,12 @@ peer.on('call',c=>{c.answer(media);watch(c)});
 peer.on('open',()=>{
 if(isHost){st.list=[{id:peer.id,name:myName}];enter(code);render();
 peer.on('connection',c=>{c.on('data',d=>{
-if(d.spy){if(conns[c.peer])spyAct(d.spy,c.peer)}else if(d.carrom){if(conns[c.peer])carromAct(d.carrom,c.peer)}else if(d.ludo){if(conns[c.peer])ludoAct(d.ludo,c.peer)}else if(d.chat){if(conns[c.peer])say(d.chat,c.peer)}else if(d.name){if(st.list.length>=4){c.send({full:true});return}conns[c.peer]=c;st.list.push({id:c.peer,name:String(d.name).slice(0,20)});send()}
+if(d.daba){if(conns[c.peer])dabaAct(d.daba,c.peer)}else if(d.spy){if(conns[c.peer])spyAct(d.spy,c.peer)}else if(d.carrom){if(conns[c.peer])carromAct(d.carrom,c.peer)}else if(d.ludo){if(conns[c.peer])ludoAct(d.ludo,c.peer)}else if(d.chat){if(conns[c.peer])say(d.chat,c.peer)}else if(d.name){if(st.list.length>=4){c.send({full:true});return}conns[c.peer]=c;st.list.push({id:c.peer,name:String(d.name).slice(0,20)});send()}
 else if(conns[c.peer])act(d.act,c.peer)});
 c.on('close',()=>{const n=st.list.findIndex(p=>p.id===c.peer);if(n<0)return;st.list.splice(n,1);if(n<st.i)st.i--;else if(n===st.i)st.q="";st.i%=st.list.length;delete conns[c.peer];drop(c.peer);send()})})}
 else{hostConn=peer.connect(roomPrefix+code,{reliable:true});
 hostConn.on('open',()=>hostConn.send({name:myName}));
-hostConn.on('data',d=>{if(d.spy)return spyShow(d.spy);if(d.carrom)return carromShow(d.carrom);if(d.ludo)return ludoShow(d.ludo);if(d.chat)return showChat(d);if(d.full)return fail("রুমে ৪ জন হয়ে গেছে।");
+hostConn.on('data',d=>{if(d.daba)return dabaShow(d.daba);if(d.spy)return spyShow(d.spy);if(d.carrom)return carromShow(d.carrom);if(d.ludo)return ludoShow(d.ludo);if(d.chat)return showChat(d);if(d.full)return fail("রুমে ৪ জন হয়ে গেছে।");
 if($('game').hidden){enter(code);d.list.filter(p=>p.id!==peer.id).forEach(p=>watch(peer.call(p.id,media)))}
 st=d;render()});
 hostConn.on('close',()=>{$('who').textContent="রুম বন্ধ হয়ে গেছে";$('pick').hidden=$('next').hidden=true})}
@@ -127,5 +127,6 @@ $('mic').onclick=()=>{const t=media.getAudioTracks()[0];t.enabled=!t.enabled;$('
 <script src="clean.js"></script>
 <script src="real.js"></script>
 <script src="spy.js"></script>
+<script src="daba.js"></script>
 </body>
 </html>
