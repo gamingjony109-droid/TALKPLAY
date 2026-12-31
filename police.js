@@ -29,3 +29,4 @@ if(v.phase==='guess'&&v.mine===1)list=v.pl.filter((p,i)=>v.roles[i]===null).map(
 $('pList').replaceChildren(...list);$('pScore').textContent=v.score}
 $('pStart').onclick=start;window.cpAct=act;window.cpShow=show;
 })();
+tabs.style.display='grid';tabs.style.gridTemplateColumns='1fr 1fr';[...tabs.children].forEach(b=>b.style.margin='0');
