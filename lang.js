@@ -42,7 +42,7 @@ const T=`আপনার নাম|Your name|आपका नाम|اسمك
 চাল|Turn|बारी|الدور
 পেল|rolled|को मिला|حصل على
 জিতেছে|won|जीत गया|فاز
-জন|players|खिलाड़ी|لاعبين`.split('\n').map(l=>l.split('|')).sort((a,b)=>b[0].length-a[0].length);
+জন|players|खिलाड़ी|لاعبين`.split('\n').map(l=>l.split('|')).concat(window.tpExtra||[]).sort((a,b)=>b[0].length-a[0].length);
 let lang=0;try{lang=+localStorage.getItem('tpLang')||0}catch{}
 const rules=T.map(r=>[new RegExp('(?<![\\u0980-\\u09FF])'+r[0]+'(?![\\u0980-\\u09FF])','g'),r]);
 const tr=s=>lang?rules.reduce((x,[re,r])=>x.replace(re,r[lang]),s):s;
