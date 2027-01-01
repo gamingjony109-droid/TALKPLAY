@@ -13,3 +13,4 @@ const pick=c=>{$('game').classList.toggle('carrom',c);lbox.hidden=c};
 $('oL').onclick=()=>pick(false);$('oC').onclick=()=>pick(true);pick(false);
 if(navigator.serviceWorker)navigator.serviceWorker.register('sw.js');
 </script>
+<script>if(location.search){if(location.search.includes('g=c'))pick(true);$('oL').hidden=$('oC').hidden=true}</script>
