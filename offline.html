@@ -1,0 +1,15 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TalkPlay Offline</title>
+<style>body{margin:0;padding:10px;background:#2a1260;color:#fff;font-family:sans-serif;text-align:center}button{padding:12px;margin:4px;border:0;border-radius:10px;background:#5a3a9a;color:#fff;font-size:16px}[hidden]{display:none!important}#game{max-width:440px;margin:auto}</style>
+<button id="oL">🎲 লুডু</button><button id="oC">🎯 ক্যারম</button><div id="game"></div>
+<script>
+const $=i=>document.getElementById(i);
+var host=true,conns={},roomPrefix,st={list:[1,2,3,4].map(n=>({id:'p'+(n-1),name:'খেলোয়াড় '+n}))};
+var peer={get id(){const c=$('cMsg');if($('game').classList.contains('carrom')){const m=c&&c.textContent.match(/চাল: খেলোয়াড় (\d)/);return'p'+(m?m[1]-1:0)}return typeof G!=='undefined'&&G?G.pl[G.turn].id:'p0'}};
+const tabs=document.createElement('div'),setMode=()=>{};
+</script>
+<script src="ludo.js"></script><script src="skin.js"></script><script src="carrom.js"></script><script src="smart.js"></script><script src="real.js"></script>
+<script>
+const pick=c=>{$('game').classList.toggle('carrom',c);lbox.hidden=c};
+$('oL').onclick=()=>pick(false);$('oC').onclick=()=>pick(true);pick(false);
+if(navigator.serviceWorker)navigator.serviceWorker.register('sw.js');
+</script>
