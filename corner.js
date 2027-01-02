@@ -1,0 +1,11 @@
+const cseat=LC.map(c=>{const d=document.createElement('div');d.style.cssText='width:44%;height:76px;border:3px solid '+c+';border-radius:12px;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;visibility:hidden';const n=document.createElement('b');n.style.color=c;d.append(n);d.label=n;return d});
+[[0,1,'before'],[3,2,'after']].forEach(([a,b,w])=>{const r=document.createElement('div');r.style.cssText='display:flex;justify-content:space-between;margin:8px 0';r.append(cseat[a],cseat[b]);$('lBoard')[w](r)});
+$('lRoll').style.display='none';dice.style.fontSize='40px';
+let cwait,cnow=-1;
+const put=i=>{cseat[i].append(dice);cseat.forEach((s,j)=>s.style.boxShadow=j===i?'0 0 14px 4px #7CFC00':'none')};
+cseat.forEach((s,i)=>s.onclick=()=>{if(i===cnow)$('lRoll').onclick()});
+const cShow=ludoShow;
+ludoShow=g=>{cShow(g);clearTimeout(cwait);cseat.forEach(s=>s.style.visibility='hidden');
+g.pl.forEach(p=>{const s=cseat[p.col];s.style.visibility='visible';s.label.textContent='খেলোয়াড় '+(+p.id.slice(1)+1)});
+const cur=g.pl[g.turn].col,last=g.pl.find(p=>g.msg.startsWith(p.name+' পেল'));cnow=cur;
+if(last&&last.col!==cur){put(last.col);cwait=setTimeout(()=>put(cur),900)}else put(cur)};

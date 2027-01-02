@@ -7,7 +7,7 @@ var host=true,conns={},roomPrefix,st={list:[1,2,3,4].map(n=>({id:'p'+(n-1),name:
 var peer={get id(){const c=$('cMsg');if($('game').classList.contains('carrom')){const m=c&&c.textContent.match(/চাল: খেলোয়াড় (\d)/);return'p'+(m?m[1]-1:0)}return typeof G!=='undefined'&&G?G.pl[G.turn].id:'p0'}};
 const tabs=document.createElement('div'),setMode=()=>{};
 </script>
-<script src="ludo.js"></script><script src="skin.js"></script><script src="carrom.js"></script><script src="smart.js"></script><script src="real.js"></script>
+<script src="ludo.js"></script><script src="skin.js"></script><script src="carrom.js"></script><script src="smart.js"></script><script src="real.js"></script><script src="corner.js"></script>
 <script>
 const pick=c=>{$('game').classList.toggle('carrom',c);lbox.hidden=c};
 $('oL').onclick=()=>pick(false);$('oC').onclick=()=>pick(true);pick(false);
