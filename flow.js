@@ -1,0 +1,11 @@
+const setup=$('setup');
+const back=document.createElement('button');back.type='button';back.textContent='←';back.style.cssText='justify-self:start;width:auto;padding:8px 18px';
+const head=document.createElement('h2');head.style.textAlign='center';
+setup.prepend(back,head);
+const fcss=document.createElement('style');
+fcss.textContent='#setup.home>:not(.tiles){display:none!important}#setup:not(.home)>.tiles{display:none!important}';
+document.head.append(fcss);
+setup.classList.add('home');
+[...tiles.children].forEach(b=>b.addEventListener('click',()=>{head.textContent=b.dataset.i+' '+b.textContent;b.style.outline='none';setup.classList.remove('home')}));
+back.onclick=()=>{setup.classList.add('home');$('err').textContent='';[...tiles.children].forEach(b=>b.style.outline='none')};
+[...tiles.children].forEach(b=>b.style.outline='none');
